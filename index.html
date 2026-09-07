@@ -288,7 +288,7 @@
     </div>
     <div id="resumeBar"></div>
     <button class="btn primary" style="margin-top:10px" onclick="goMock()">🎯 모의고사 · 실전 종합 (분야를 골라 시험처럼)</button>
-    <button class="btn ghost" style="margin-top:10px" onclick="goBoard()">🖥️ 수업 슬라이드 (선생님용) · 전자칠판으로 앞에서 끌고 가는 화면</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="goBoard()">📽️ 수업 슬라이드 열기 (선생님용) · 교실 앞 큰 화면으로 끌고 가는 슬라이드</button>
     <h2 class="sec"><span class="n">영역 선택</span> 무엇을 공부할까요?</h2>
     <div class="areas" id="areaCards"></div>
     <div class="card">
@@ -418,14 +418,6 @@
     </div>
   </section>
 
-  <!-- ══════════ 수업 슬라이드 (예전 board.html) ══════════ -->
-  <section id="board" class="view">
-    <button class="btn ghost" style="padding:8px 12px;font-size:12.5px" onclick="goHub()">← 홈</button>
-    <p class="lead">전자칠판·프로젝터로 앞에서 끌고 가는 화면입니다.
-       <b>요점 → 발문 → 퀴즈 → 정답</b>을 하나씩 열며 진행하세요. (<kbd>←</kbd> <kbd>→</kbd> 키 또는 화면 아래 버튼)</p>
-    <div id="boardHome"></div>
-  </section>
-
   <p class="note">NCS 직업기초능력 · 학습용 자체 제작 문항 (스캔 기출은 추후 추가 예정)</p>
 </div>
 
@@ -448,23 +440,16 @@
   font-weight:800;font-size:15px}
 </style>
 <style>
-/* ── 오른쪽 아래에 떠 있는 버튼 두 개가 서로 포개지는 것을 막는다 ──
-   fx.js 의 「소리」(#fxSnd, bottom:12px) 와 class-mode.js 의 「수업모드」(.cm-launch, bottom:14px)
-   가 둘 다 오른쪽 아래에 붙는데, 서로의 존재를 모른다. 두 파일 다 공용이라 여기서 비켜 준다.
-   (수업모드 버튼 높이 44 + bottom 14 = 58 → 그 위 8px 인 66px 로 올린다) */
-#fxSnd{bottom:66px!important}
-
-/* 수업 슬라이드가 열려 있는 동안에는 이 둘도 숨긴다.
-   board.js 가 숨기는 목록(뒤로가기·기록초기화·계급배지)에 이 둘은 안 들어 있어서,
-   폰 폭에서 슬라이드 아래쪽 [다음 ▶] 위로 올라와 겹친다. */
-body.bd-open #fxSnd,
-body.bd-open .cm-launch{visibility:hidden!important;pointer-events:none!important}
+/* ── 「🔇 소리」(fx.js, #fxSnd) 를 조금 올려 둔다 ──
+   기본 자리(bottom:12px)에 두면 수업 슬라이드를 열었을 때 화면 아래 도구바(높이 71px)
+   밑에 깔려 눌리지 않는다. 공용 board-pro.js 는 이 단추를 일부러 가리지 않는다 —
+   수업 중에 소리를 끌 일이 있기 때문이다. 그래서 도구바 위로 비켜 준다. */
+#fxSnd{bottom:82px!important}
 </style>
 <script src="https://hongyul67-cpu.github.io/links/fx.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/collector.js"
         data-tool="NCS 직업기초능력" data-classes="1,2,3,4,5,6,7,8,9,10" data-max-num="40"></script>
 <script src="https://hongyul67-cpu.github.io/links/rank.js" data-tool="NCS 직업기초능력" data-pace="class"></script>
-<script src="https://hongyul67-cpu.github.io/links/class-mode.js"></script>
 <script>
 /* ── NCS 직업기초능력 — 랭킹전 + 생기부 키워드 ──
    · 랭킹: 같은 data-tool 을 쓰는 도구끼리 RP(랭크 포인트)가 하나로 쌓인다.
@@ -480,14 +465,14 @@ body.bd-open .cm-launch{visibility:hidden!important;pointer-events:none!importan
     return d[m];
   }
   /* 도구마다 화면 구조가 달라, 계급은 화면 구석 배지로 공통 표시한다 */
-  /* 오른쪽 아래 구석에는 「🎓 수업모드」(class-mode.js) · 「🔇 소리」(fx.js) 도 붙는다.
-     계급 배지는 z-index 가 낮아 그 밑에 깔려 안 보이므로, 붙어 있는 것들을 재서
+  /* 오른쪽 아래 구석에는 「🔇 소리」(fx.js) 가 붙는다.
+     계급 배지는 z-index 가 낮아 그 밑에 깔려 안 보이므로, 붙어 있는 것을 재서
      제일 위로 올린다. backbar.js 가 왼쪽 아래에서 쓰는 방식과 같다.
-     두 단추가 fx.js 처럼 늦게 붙는 경우가 있어 load 뒤에 한 번 더 잰다. */
+     이 단추가 fx.js 처럼 늦게 붙는 경우가 있어 load 뒤에 한 번 더 잰다. */
   function stackBadge(el){
     function place(){
       var up=10;
-      ['.cm-launch','#fxSnd'].forEach(function(s){
+      ['#fxSnd'].forEach(function(s){
         var o=document.querySelector(s); if(!o) return;
         var r=o.getBoundingClientRect();
         if(r.height) up=Math.max(up, Math.round(window.innerHeight-r.top)+6);
@@ -552,8 +537,10 @@ body.bd-open .cm-launch{visibility:hidden!important;pointer-events:none!importan
 })();
 </script>
 <script src="ncs-data.js"></script>
+<!-- 수업 슬라이드 — 원고(lesson.js)는 이 저장소 것, 화면(board-pro.js)은 links 의 공용 파일이다.
+     저장소에 사본을 두지 않는다. 화면을 고쳐야 하면 links 저장소에서 고친다. -->
 <script src="lesson.js"></script>
-<script src="board.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script src="ncs-app.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
 </body>

@@ -112,23 +112,32 @@ function go(v){
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
 }
 
-/* ── 수업 슬라이드 — 예전 board.html 이 이 안으로 들어왔다 ──
-   원고는 lesson.js, 화면은 board.js(모든 도구 공용)가 담당한다.
-   단원 목록은 한 번만 그리면 되므로 boardReady 로 막는다. */
-var boardReady=false;
+/* ── 수업 슬라이드 ──
+   원고는 lesson.js, 화면은 links 의 공용 board-pro.js 다 — 저장소마다 사본을 두지 않는다.
+   배우기·문제풀이(학생용)는 그대로 두고, 같은 내용을 교실 앞 화면용으로 한 벌 더 연다. */
 function goBoard(){
-  STATE.area=null;
-  document.getElementById('abar').classList.remove('on');
-  document.getElementById('nav').classList.remove('on');
-  showView('board');
-  openBoardHome();
-}
-function openBoardHome(){
-  if(boardReady) return;
-  var el=document.getElementById('boardHome');
-  if(!window.Board){ el.innerHTML='<p class="muted">수업자료를 불러오지 못했습니다.</p>'; return; }
-  Board.home(el,{hint:'10개 영역을 4단원으로 묶었습니다. 공기업 고졸채용 필기에서 <b>반복해서 나오는 뼈대</b>만 담았습니다.<br>슬라이드 끝의 버튼을 누르면 그 영역 학습으로 넘어갑니다(<code>?rc=…</code> 유지).'});
-  boardReady=true;
+  if(!window.BoardPro || !(window.LESSON||[]).length){
+    alert('수업자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return;
+  }
+  var ALL=window.LESSON, UN=window.UNITS||[];
+  var menu=UN.map(function(U){
+    return { icon:'🎓', title:U.name,
+             desc:'슬라이드 '+U.idx.length+'장 · '+ALL[U.idx[0]].t,
+             run:{ kind:'lesson', deck:U.idx.map(function(i){ return ALL[i]; }) } };
+  });
+  menu.push({ icon:'📚', wide:true, title:'전체 이어서 ('+ALL.length+'장)',
+              desc:'10개 영역을 성격이 비슷한 것끼리 4단원으로 묶어 순서대로 진행합니다.',
+              run:{ kind:'lesson', deck:ALL } });
+  menu.push({ icon:'⬜', wide:true, title:'빈 칠판',
+              desc:'슬라이드 없이 판서만. 표나 계산을 직접 써 가며 설명할 때.',
+              run:{ kind:'blank' } });
+
+  BoardPro.open({
+    title:'📽️ NCS 직업기초능력 · 수업 슬라이드',
+    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
+        '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다. 공기업 고졸채용 필기에서 <b>반복해서 나오는 뼈대</b>만 담았습니다.',
+    menu: menu
+  });
 }
 
 /* ── 허브: 영역 카드 ── */
