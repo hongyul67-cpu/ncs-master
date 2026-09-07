@@ -440,11 +440,11 @@
   font-weight:800;font-size:15px}
 </style>
 <style>
-/* ── 「🔇 소리」(fx.js, #fxSnd) 를 조금 올려 둔다 ──
-   기본 자리(bottom:12px)에 두면 수업 슬라이드를 열었을 때 화면 아래 도구바(높이 71px)
-   밑에 깔려 눌리지 않는다. 공용 board-pro.js 는 이 단추를 일부러 가리지 않는다 —
-   수업 중에 소리를 끌 일이 있기 때문이다. 그래서 도구바 위로 비켜 준다. */
-#fxSnd{bottom:82px!important}
+/* ── 슬라이드를 여는 동안 「🔇 소리」(fx.js, #fxSnd) 를 도구바 위로 올린다 ──
+   공용 board-pro.js 는 이 단추를 일부러 가리지 않는다 — 수업 중에 소리를 끌 일이 있어서다.
+   그런데 기본 자리(bottom:12px)면 화면 아래 도구바 밑에 깔려 눌리지 않는다.
+   도구바 높이는 화면 폭에 따라 71~100px 로 달라지므로 넉넉히 110px 로 올린다. */
+body.bp-open #fxSnd{bottom:110px!important}
 </style>
 <script src="https://hongyul67-cpu.github.io/links/fx.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/collector.js"
