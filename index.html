@@ -109,6 +109,17 @@
   .lk.open>button .ar{transform:rotate(90deg);color:var(--cyan)}
   .lk .body{display:none;padding:0 16px 16px;border-top:1px solid var(--line)}
   .lk.open .body{display:block;animation:fade .2s ease}
+  /* 배우기 그림 (figs.js) */
+  .lk>button .fgn{font-size:13px;opacity:.85}
+  .lk>button .ar{margin-left:auto}
+  .lk .lkfig{margin:14px 0 4px}
+  .lk .lkfig figure.fig figcaption,.figtop figure.fig figcaption{color:var(--sub);font-size:12.8px}
+  .figtop{background:var(--card);border:1px solid var(--line2);border-radius:14px;margin-top:10px;padding:0 14px}
+  .figtop>summary{cursor:pointer;padding:14px 2px;font-weight:800;font-size:15px;color:var(--ink);list-style:none}
+  .figtop>summary::-webkit-details-marker{display:none}
+  .figtop>summary span{font-weight:500;font-size:12.5px;color:var(--dim);margin-left:6px}
+  .figtop[open]>summary{border-bottom:1px solid var(--line);margin-bottom:14px}
+  .figtop .fig-gallery{padding-bottom:16px}
   .lk .body h4{margin:14px 0 6px;font-size:14px;color:var(--cyan)}
   .lk .body p{margin:6px 0;color:var(--sub);font-size:13.7px;line-height:1.75}
   .lk .body b{color:var(--ink)}
@@ -539,6 +550,9 @@ body.bp-open #fxSnd{bottom:110px!important}
 <script src="ncs-data.js"></script>
 <!-- 수업 슬라이드 — 원고(lesson.js)는 이 저장소 것, 화면(board-pro.js)은 links 의 공용 파일이다.
      저장소에 사본을 두지 않는다. 화면을 고쳐야 하면 links 저장소에서 고친다. -->
+<!-- 그림 — 공용 그리기 도우미(links/fig.js) + 이 도구의 그림 모음(figs.js). lesson.js 보다 먼저 부른다. -->
+<script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
+<script src="figs.js"></script>
 <script src="lesson.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script src="ncs-app.js"></script>

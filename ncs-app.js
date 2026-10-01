@@ -168,14 +168,33 @@ function renderHubExtras(){
   rb.innerHTML=html;
 }
 
-/* ── 배우기 ── */
+/* ── 배우기 ──
+   그림은 figs.js(공용 links/fig.js 로 그린 SVG)에 있다. 카드 연결은 figs.js 의 cards:['영역키|카드 제목'].
+   ncs-data.js 는 ncs-practice 와 같은 파일이라 그림 때문에 고치지 않는다. */
+function figKeys(area, title){
+  var F=window.FIGS||{}, want=area+'|'+(title||''), out=[];
+  Object.keys(F).forEach(function(k){
+    var c=F[k].cards||[];
+    for(var i=0;i<c.length;i++){
+      if(title==null ? c[i].indexOf(area+'|')===0 : c[i]===want){ out.push(k); break; }
+    }
+  });
+  return out;
+}
 function renderLearn(){
   var box=document.getElementById('learnList');
-  box.innerHTML=A().learn.map(function(t,i){
+  var hasFig=!!(window.FIG && window.FIG.gallery);
+  var all=hasFig?figKeys(STATE.area,null):[];
+  var top=all.length ? '<details class="figtop"><summary>🖼️ 그림으로 먼저 보기 <span>'+all.length+'장 · 누르면 크게</span></summary>'+
+                       FIG.gallery(all)+'</details>' : '';
+  box.innerHTML=top+A().learn.map(function(t,i){
     var tag=STATE.level==='basic'?'<span class="tag b">기초</span>':'<span class="tag h">심화</span>';
+    var ks=hasFig?figKeys(STATE.area,t.title):[];
+    var figs=ks.length?'<div class="lkfig">'+FIG.gallery(ks)+'</div>':'';
+    var mark=ks.length?'<span class="fgn" title="그림 '+ks.length+'장">🖼️</span>':'';
     return '<div class="lk" id="lk'+i+'"><button onclick="toggleLk('+i+')">'+
-      '<span class="ci">'+t.ic+'</span>'+esc(t.title)+tag+'<span class="ar">▶</span></button>'+
-      '<div class="body">'+(STATE.level==='basic'?t.basic:t.hard)+'</div></div>';
+      '<span class="ci">'+t.ic+'</span>'+esc(t.title)+tag+mark+'<span class="ar">▶</span></button>'+
+      '<div class="body">'+figs+(STATE.level==='basic'?t.basic:t.hard)+'</div></div>';
   }).join('');
 }
 function toggleLk(i){ document.getElementById('lk'+i).classList.toggle('open'); }

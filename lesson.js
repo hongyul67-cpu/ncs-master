@@ -21,7 +21,10 @@ function svg(w, h, body){
   return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" '
        + 'xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">'
        + '<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">'
-       + '<path d="M0,0 L8,3 L0,6 z" fill="' + C.ink + '"/></marker></defs>' + body + '</svg>';
+       + '<path d="M0,0 L8,3 L0,6 z" fill="' + C.ink + '"/></marker></defs>'
+       /* 흰 종이 바탕 — 공용 뷰어의 그림 칸이 어두워, 바탕이 없으면 검은 글자가 안 보인다 (2026-10-01) */
+       + '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>'
+       + body + '</svg>';
 }
 function tx(x, y, s, o){
   o = o || {};
@@ -634,12 +637,49 @@ RAW.push(
 
 );
 
+/* ═══════════════════════════════════════════════════════════════
+   배우기 그림(figs.js)을 슬라이드에도 쓴다 (2026-10-01)
+
+     키   = 슬라이드 제목(t) 그대로
+     a    = 앞장(나누지 않는 장은 그 장) 그림,  b = 뒷장 그림        — 없으면 옛 그림 그대로
+     [키, 1] 의 1 = 그 장의 빈칸·퀴즈 답이 그림 글자에 있다 → 정답 이름표(ans)를 ? 로 가린다
+
+   옛 그림(위 svg:)은 지우지 않았다 — figs.js 를 못 불러오면 옛 그림이 나온다.
+   그림을 붙일 때 「그 장의 발문·퀴즈 답이 그림에 보이지 않는가」를 장마다 확인했다.
+   (예: 뒷장 발문이 5 Why 라서 5 Why 그림은 붙이지 않았다.)
+   ═══════════════════════════════════════════════════════════════ */
+var FIGMAP = {
+  '문서 — 회사에서 쓰는 글은 규칙이 있다'           : { a:['dugwal'] },
+  '갈등 관리 — 다섯 가지 태도'                      : { a:['tk5'],       b:['tk5', 1] },
+  '문제해결 — 문제의 세 가지 얼굴'                  : { a:['ptype3'],    b:['solve4'] },
+  '시간과 예산 — 무엇을 먼저, 어디에 쓰나'          : { a:['matrix'],    b:['cost2'] },
+  '정보 — 자료에서 지혜까지'                        : {                  b:['privacy'] },
+  '기술 — 노하우와 산업재해'                        : { a:['knowhow'] },
+  '자기개발 — 나를 알고, 나를 관리하고, 길을 만든다': { a:['self3'],     b:['johari', 1] },
+  '조직이해 — 회사가 돌아가는 방식'                 : { a:['porter', 1], b:['gyeoljae'] },
+  '직업윤리 — 실력보다 먼저 보이는 것'              : { a:['ethic2'],    b:['trust'] },
+  '비율 — 공식 두 개로 절반을 푼다'                 : { a:['ratio2', 1] },
+  '거리 · 농도 · 일률 — 무엇이 그대로인가'          : { a:['salt', 1] },
+  '자료해석 — 양을 묻나, 율을 묻나'                 : { a:['amtrate', 1] },
+  '세는 문제 — 곱할까, 더할까'                      : { a:['mulsum'] },
+  '대우 — 참인 것은 이것 하나뿐이다'                : { a:['contra4', 1] },
+  '엑셀 함수 — 시험에 나오는 것만'                  : { a:['vlookup'] }
+};
+function useFig(slide, f){
+  if(!f || !window.FIG || !FIG.has || !FIG.has(f[0])) return slide;
+  var g = FIG.svgOf(f[0], f[1] ? { labels:false } : {});
+  /* 정답을 가리는 장은 그림 설명도 옛 것을 쓴다 — figs.js 의 캡션에 빈칸 답이 들어 있는 그림이 있다
+     (예: 「증감률은 처음값으로 나눈다」) */
+  if(g){ slide.svg = g; if(!f[1]) slide.cap = FIG.cap(f[0]); }
+  return slide;
+}
+
 var LESSON = [];
 RAW.forEach(function(s){
-  var sp = SPLIT[s.t];
-  if(!sp){ LESSON.push(s); return; }
-  var front = { u:s.u, t:s.t,   svg:s.svg, cap:s.cap, pts:s.pts.slice(0, sp[0]) };
-  var back  = { u:s.u, t:sp[1], svg:s.svg, cap:s.cap, pts:s.pts.slice(sp[0])   };
+  var sp = SPLIT[s.t], fm = FIGMAP[s.t] || {};
+  if(!sp){ LESSON.push(useFig(s, fm.a)); return; }
+  var front = useFig({ u:s.u, t:s.t,   svg:s.svg, cap:s.cap, pts:s.pts.slice(0, sp[0]) }, fm.a);
+  var back  = useFig({ u:s.u, t:sp[1], svg:s.svg, cap:s.cap, pts:s.pts.slice(sp[0])   }, fm.b);
   var q = (sp[2] === '앞') ? front : back;
   q.ask=s.ask; q.ansq=s.ansq; q.anso=s.anso; q.ansa=s.ansa; q.anse=s.anse;
   LESSON.push(front); LESSON.push(back);
