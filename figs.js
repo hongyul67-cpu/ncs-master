@@ -351,7 +351,7 @@ var FIGS = (function () {
   S.dice36 = { cards: ['math|경우의 수 · 확률'],
     cap: '주사위 2개 = 6 × 6 = 36가지, 눈의 합이 7인 칸은 대각선 6칸 → 6/36 = 1/6',
     draw: function () {
-      var x0 = 222, y0 = 48, w = 36, s = t(x0 + 3 * w, 26, '두 번째 주사위', { a: 'm', size: 13, c: C.sub });
+      var x0 = 222, y0 = 48, w = 36, s = t(x0 + 3 * w, 19, '두 번째 주사위', { a: 'm', size: 13, c: C.sub });   /* 열 번호와 겹쳐 위로 (12-08 검수) */
       s += t(x0 - 34, y0 + 3 * w, '첫\n번\n째', { a: 'm', size: 13, c: C.sub });
       for (var i = 0; i < 6; i++) {
         s += t(x0 + i * w + w / 2, y0 - 8, String(i + 1), { a: 'm', size: 14, b: 1 }) + t(x0 - 12, y0 + i * w + w / 2, String(i + 1), { a: 'm', size: 14, b: 1 });
