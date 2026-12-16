@@ -253,6 +253,11 @@
   .note{font-size:12px;color:var(--dim);text-align:center;margin-top:24px;line-height:1.7}
   .hidden{display:none!important}
   @media print{
+    /* 탭을 연 직후에도 첫 프레임의 투명도나 화면용 버튼이 종이에 남지 않게 한다. */
+    .view.on,.view.on *{animation:none!important;transition:none!important}
+    .view.on{opacity:1!important;transform:none!important}
+    body:has(#solve.on) :is(#fxFlash,#fxSnd,#fxBanner,#rk-badge,#bb-btn,#ck-btn,#ck-pad,#ck-bar,#rb-btn,.cm-launch,.cm-bar){display:none!important}
+
     header,nav,.abar,.btn,.catbar,.note{display:none!important}
     body{background:#fff;color:#000}
     .solv{border:1px solid #ccc;break-inside:avoid;background:#fff}
