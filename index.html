@@ -254,6 +254,8 @@
   .hidden{display:none!important}
   @media print{
     /* 탭을 연 직후에도 첫 프레임의 투명도나 화면용 버튼이 종이에 남지 않게 한다. */
+    body:has(#solve.on) .wrap{padding-bottom:0!important}
+    body:has(#solve.on) #bb-clear{display:none!important}
     .view.on,.view.on *{animation:none!important;transition:none!important}
     .view.on{opacity:1!important;transform:none!important}
     body:has(#solve.on) :is(#fxFlash,#fxSnd,#fxBanner,#rk-badge,#bb-btn,#ck-btn,#ck-pad,#ck-bar,#rb-btn,.cm-launch,.cm-bar){display:none!important}
