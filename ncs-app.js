@@ -234,6 +234,7 @@ function startGame(key){
   renderGQ();
 }
 function renderGQ(){
+  gState.locked=false;
   var s=gState, q=s.list[s.i];
   document.getElementById('gProg').style.width=(s.i/s.list.length*100)+'%';
   var cond=q.cond?'<div class="qcond">'+esc(q.cond)+'</div>':'';
@@ -248,6 +249,8 @@ function renderGQ(){
     '<div class="opts">'+opts+'</div><div class="fb" id="gFb"></div>';
 }
 function answerG(idx){
+  if(!gState || gState.locked) return;
+  gState.locked=true;
   var s=gState, q=s.list[s.i];
   var btns=document.querySelectorAll('#gCard .opt');
   btns.forEach(function(b){b.disabled=true;});
@@ -369,6 +372,8 @@ function startExam(list, dom, qp, label, mode){
   document.getElementById(dom.home).classList.add('hidden');
   document.getElementById(dom.result).classList.add('hidden');
   document.getElementById(dom.run).classList.remove('hidden');
+  var grade=document.getElementById(dom.run).querySelector('button[onclick*="gradeCbt"]');
+  if(grade) grade.textContent='채점하기';
   renderExam();
   updateExamBar();
   cbtState.t0=startClock(dom.timer);
@@ -409,6 +414,13 @@ function updateExamBar(){
     (done<cbtState.list.length?' · 끝까지 풀고 채점하세요':' · 채점 준비 완료!');
 }
 function gradeCbt(){
+  if(!cbtState) return;
+  if(cbtState.result){
+    document.getElementById(cbtState.dom.run).classList.add('hidden');
+    document.getElementById(cbtState.dom.result).classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
   var s=cbtState, un=s.picks.indexOf(-1);
   if(un>-1){
     var el=document.getElementById(s.qp+un);
@@ -466,6 +478,9 @@ function gradeCbt(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function reviewCbt(){
+  if(!cbtState || !cbtState.result) return;
+  var grade=document.getElementById(cbtState.dom.run).querySelector('button[onclick*="gradeCbt"]');
+  if(grade) grade.textContent='결과로 돌아가기';
   document.getElementById(cbtState.dom.result).classList.add('hidden');
   document.getElementById(cbtState.dom.run).classList.remove('hidden');
   window.scrollTo({top:0,behavior:'smooth'});
